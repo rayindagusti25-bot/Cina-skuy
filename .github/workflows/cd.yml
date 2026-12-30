@@ -32,11 +32,12 @@ jobs:
         run: |
           npm ci
           npm test
-      - name: Lint dan build klien
+      - name: Lint, test, dan build klien
         working-directory: client
         run: |
           npm ci
           npm run lint
+          npm test
           npm run build
 
   backend:
