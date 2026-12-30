@@ -1,11 +1,11 @@
 import {
-  Menu, X, ArrowUpRight, Star, ArrowLeft, Calendar, CheckCircle2,
-  Home, BedDouble, History, User, MapPin,
-  QrCode, Landmark, Banknote, Copy, Check,
-  ShieldCheck, LogOut, Trash2
+  X, ArrowLeft, Calendar, CheckCircle2, Home, BedDouble, History, User, QrCode, Landmark, Banknote, Copy, Check, ShieldCheck, LogOut, Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { ROOMS } from './data/rooms';
+import HomePage from './home/HomePage';
+
+const TAB_INDEX = { home: 0, detail: 1, history: 2, success: 2 };
 
 const formatRp = (n) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
@@ -146,7 +146,6 @@ const deleteBooking = (code) => {
   setView('success');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
-  const featured = ROOMS[1] || ROOMS[0];
 
   const nights = (() => {
     if (!checkIn || !checkOut) return 0;
@@ -161,7 +160,7 @@ const deleteBooking = (code) => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#1A1A1A] pb-20 md:pb-0">
+    <div className="min-h-screen bg-white text-[#1A1A1A] pb-24 md:pb-0">
       {/* FULL-SCREEN MENU DRAWER (ala Oakline) */}
       {menuOpen && (
         <div className="fixed inset-0 z-50 bg-white flex flex-col justify-between p-6 md:p-12 overflow-y-auto">
@@ -236,239 +235,19 @@ const deleteBooking = (code) => {
 
       {/* HOME */}
       {view === 'home' && (
-        <>
-          {/* 1. HERO FULL-BLEED ROUNDED (ala Oakline) */}
-          <div className="p-3 sm:p-4">
-            <section className="relative h-[86vh] min-h-[600px] rounded-[28px] overflow-hidden text-white flex flex-col justify-between p-6 sm:p-10">
-              <img
-                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=80"
-                alt="NusaStay Architecture"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/20 to-black/55" />
-
-              {/* Navbar di atas foto */}
-              <header className="relative z-10 flex items-center justify-between">
-                <span className="text-lg font-bold tracking-[0.2em] uppercase">NusaStay</span>
-                <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-white/90">
-                  <a href="#kamar" className="hover:text-white">Kamar</a>
-                  <a href="#testimoni" className="hover:text-white">Testimoni</a>
-                  <button onClick={() => setView('history')} className="hover:text-white cursor-pointer">Riwayat</button>
-                </nav>
-                <button
-                  onClick={() => setMenuOpen(true)}
-                  className="w-11 h-11 rounded-full bg-white text-[#1A1A1A] flex items-center justify-center shadow hover:scale-105 transition cursor-pointer"
-                >
-                  <Menu size={18} />
-                </button>
-              </header>
-
-              {/* Judul Besar Tengah */}
-              <div className="relative z-10 text-center my-auto px-4">
-                <h1 className="text-5xl sm:text-7xl lg:text-8xl font-normal tracking-tight">
-                  NusaStay Group
-                </h1>
-                <p className="text-base sm:text-lg text-white/90 mt-2 font-light">
-                  Pengalaman Menginap Nyaman & Transparan
-                </p>
-              </div>
-
-              {/* Floating Featured Card Bawah */}
-              {featured && (
-                <div className="relative z-10 mx-auto w-full max-w-md bg-white text-[#1A1A1A] rounded-2xl p-3 shadow-2xl flex items-center gap-4">
-                  <div className="flex-1 pl-2">
-                    <p className="font-semibold text-sm">{featured.name}</p>
-                    <p className="text-xs text-neutral-500 mt-0.5">{featured.bed} • {featured.size}</p>
-                    <p className="font-bold text-sm mt-1.5">{formatRp(featured.price)}</p>
-                    <button
-                      onClick={() => openRoom(featured)}
-                      className="mt-2.5 bg-[#C5A46D] hover:bg-[#B3925A] text-white text-xs font-medium px-4 py-1.5 rounded-full transition cursor-pointer"
-                    >
-                      Lihat Kamar
-                    </button>
-                  </div>
-                  <div className="relative w-32 h-28 rounded-xl overflow-hidden shrink-0">
-                    <img src={featured.image} alt={featured.name} className="w-full h-full object-cover" />
-                    <span className="absolute top-2 right-2 bg-white/95 text-[#1A1A1A] text-[10px] font-medium px-2 py-0.5 rounded-full">
-                      ● Tersedia
-                    </span>
-                  </div>
-                </div>
-              )}
-            </section>
-          </div>
-
-          {/* 2. SELECTED ROOMS (3 KOLOM) */}
-          <section id="kamar" className="max-w-6xl mx-auto px-5 py-20">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <p className="text-xs uppercase tracking-widest text-neutral-400 mb-2">Katalog</p>
-                <h2 className="text-4xl font-normal tracking-tight">Kamar Pilihan</h2>
-              </div>
-              <p className="text-xs text-neutral-500 max-w-xs leading-relaxed">
-                Pilihan kamar terkurasi dengan harga transparan, fasilitas lengkap, dan konfirmasi instan.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {ROOMS.map((room) => (
-                <article
-                  key={room.id}
-                  onClick={() => openRoom(room)}
-                  className="group bg-[#F6F6F4] rounded-2xl overflow-hidden cursor-pointer flex flex-col"
-                >
-                  <div className="relative h-60 overflow-hidden">
-                    <img
-                      src={room.image}
-                      alt={room.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    />
-                    <span className="absolute top-3 left-3 bg-white/95 text-[#1A1A1A] text-[10px] font-semibold px-2.5 py-1 rounded-full">
-                      {room.type}
-                    </span>
-                  </div>
-                  <div className="p-5 flex items-end justify-between gap-2">
-                    <div>
-                      <h3 className="font-semibold text-base">{room.name}</h3>
-                      <p className="text-xs text-neutral-500 mt-0.5">{room.bed} • {room.size}</p>
-                    </div>
-                    <p className="font-bold text-sm">{formatRp(room.price)}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          {/* 3. BANNER STATISTIK */}
-          <section className="px-3 sm:px-4">
-            <div className="relative rounded-3xl overflow-hidden max-w-[1400px] mx-auto px-8 py-20 text-white">
-              <img
-                src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1600&q=80"
-                alt="Lounge"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-black/55" />
-              <div className="relative z-10 max-w-5xl mx-auto">
-                <p className="text-sm text-white/85 mb-8">Lebih Dari Sekadar Penginapan</p>
-                <div className="flex flex-wrap gap-12 sm:gap-20">
-                  <div>
-                    <p className="text-4xl sm:text-5xl font-light">123+</p>
-                    <p className="text-xs text-white/75 mt-1">Kamar Siap Huni</p>
-                  </div>
-                  <div>
-                    <p className="text-4xl sm:text-5xl font-light">15+</p>
-                    <p className="text-xs text-white/75 mt-1">Destinasi Populer</p>
-                  </div>
-                  <div>
-                    <p className="text-4xl sm:text-5xl font-light">4.9</p>
-                    <p className="text-xs text-white/75 mt-1">Rating Tamu</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* 4. TESTIMONIALS (ASIMETRIS ALA OAKLINE) */}
-          <section id="testimoni" className="max-w-6xl mx-auto px-5 py-24">
-            <h2 className="text-3xl sm:text-4xl font-normal text-center mb-12">
-              Kamar Nyaman, Cerita Berkesan
-            </h2>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-              <div className="lg:col-span-6 relative rounded-3xl overflow-hidden min-h-[460px] flex flex-col justify-between p-7 text-white">
-                <img
-                  src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80"
-                  alt="Featured Testimonial"
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/25 to-black/70" />
-                <div className="relative z-10 max-w-md space-y-3">
-                  <p className="text-2xl font-normal leading-snug">
-                    "NusaStay membantu kami menemukan kamar tenang dengan harga yang transparan. Semuanya terasa tanpa ribet."
-                  </p>
-                  <div className="pt-2 text-sm">
-                    <p className="font-medium">James & Sarah M.</p>
-                    <p className="text-white/80 text-xs">Menginap di Suite Utama, 3 Malam</p>
-                  </div>
-                </div>
-                <div className="relative z-10 flex items-end justify-between border-t border-white/25 pt-5">
-                  <div>
-                    <p className="text-xs text-white/90">Dipercaya ratusan tamu di Jawa Timur</p>
-                    <div className="flex items-center gap-1.5 text-xs mt-1">
-                      <span className="flex">
-                        {[...Array(5)].map((_, i) => <Star key={i} size={12} className="fill-white" />)}
-                      </span>
-                      <span>4.9 / 5.0</span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => openRoom(ROOMS[0])}
-                    className="w-11 h-11 rounded-full bg-white text-[#1A1A1A] flex items-center justify-center cursor-pointer"
-                  >
-                    <ArrowUpRight size={18} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {TESTIMONIALS.map((item) => (
-                  <article key={item.name} className="bg-[#F6F6F4] rounded-3xl p-6 flex flex-col justify-between">
-                    <div className="flex items-center gap-3">
-                      <img src={item.avatar} alt={item.name} className="w-11 h-11 rounded-xl object-cover" />
-                      <div>
-                        <p className="text-sm font-semibold">— {item.name}</p>
-                        <p className="text-xs text-neutral-500">{item.detail}</p>
-                      </div>
-                    </div>
-                    <p className="text-sm leading-relaxed text-neutral-700 mt-6">"{item.quote}"</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* 5. DESTINASI */}
-          <section className="max-w-6xl mx-auto px-5 pb-24">
-            <h2 className="text-3xl sm:text-4xl font-normal mb-10">Destinasi Kami</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {DESTINATIONS.map((d) => (
-                <div key={d.name} className="relative h-80 rounded-2xl overflow-hidden text-white">
-                  <img src={d.img} alt={d.name} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-                  <div className="absolute bottom-5 left-5">
-                    <p className="text-2xl font-normal flex items-center gap-1.5"><MapPin size={18} /> {d.name}</p>
-                    <p className="text-xs text-white/80 mt-0.5">{d.sub}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* 6. FOOTER MALAM (ala Oakline) */}
-          <footer className="px-3 sm:px-4 pb-4">
-            <div className="relative rounded-[28px] overflow-hidden max-w-[1400px] mx-auto px-8 py-20 text-white min-h-[340px] flex flex-col justify-between">
-              <img
-                src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1600&q=80"
-                alt="NusaStay Night"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/30" />
-              <div className="relative z-10 max-w-md space-y-4">
-                <p className="text-sm uppercase tracking-[0.2em] font-bold">NusaStay</p>
-                <h2 className="text-3xl font-light leading-snug">Siap untuk pengalaman menginap berikutnya?</h2>
-                <button
-                  onClick={() => openRoom(ROOMS[0])}
-                  className="bg-[#C5A46D] hover:bg-[#B3925A] text-white text-xs font-medium px-6 py-2.5 rounded-full transition cursor-pointer"
-                >
-                  Pesan Sekarang
-                </button>
-              </div>
-              <div className="relative z-10 flex flex-wrap justify-between gap-4 pt-12 text-xs text-white/70">
-                <span>© 2026 NusaStay. All rights reserved.</span>
-                <span>Kediri, Jawa Timur</span>
-              </div>
-            </div>
-          </footer>
-        </>
+        <HomePage
+          rooms={ROOMS}
+          testimonials={TESTIMONIALS}
+          destinations={DESTINATIONS}
+          formatRp={formatRp}
+          checkIn={checkIn}
+          checkOut={checkOut}
+          nights={nights}
+          onDates={(start, end) => { setCheckIn(start); setCheckOut(end); }}
+          openRoom={openRoom}
+          openMenu={() => setMenuOpen(true)}
+          openHistory={() => setView('history')}
+        />
       )}
 
       {/* DETAIL & BOOKING */}
@@ -848,11 +627,14 @@ const deleteBooking = (code) => {
 )}
 
       {/* BOTTOM NAV KHUSUS MOBILE / APK */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-neutral-200 flex justify-around py-2.5 text-[11px] z-40">
-        <button onClick={() => setView('home')} className={`flex flex-col items-center gap-0.5 ${view === 'home' ? 'text-[#C5A46D]' : 'text-neutral-500'}`}><Home size={20} />Beranda</button>
-        <button onClick={() => { setView('home'); setTimeout(() => document.getElementById('kamar')?.scrollIntoView({ behavior: 'smooth' }), 100); }} className={`flex flex-col items-center gap-0.5 ${view === 'detail' ? 'text-[#C5A46D]' : 'text-neutral-500'}`}><BedDouble size={20} />Kamar</button>
-        <button onClick={() => setView('history')} className={`flex flex-col items-center gap-0.5 ${view === 'history' || view === 'success' ? 'text-[#C5A46D]' : 'text-neutral-500'}`}><History size={20} />Riwayat</button>
-        <button onClick={() => setMenuOpen(true)} className="flex flex-col items-center gap-0.5 text-neutral-500"><User size={20} />Menu</button>
+      <nav className="ns-tabbar" aria-label="Navigasi bawah">
+        {TAB_INDEX[view] !== undefined && (
+          <span className="ns-tabbar-thumb" style={{ transform: `translateX(${TAB_INDEX[view] * 100}%)` }} />
+        )}
+        <button aria-current={TAB_INDEX[view] === 0 ? 'page' : undefined} onClick={() => { setView('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Home size={20} />Beranda</button>
+        <button aria-current={TAB_INDEX[view] === 1 ? 'page' : undefined} onClick={() => { setView('home'); setTimeout(() => document.getElementById('kamar')?.scrollIntoView({ behavior: 'smooth' }), 100); }}><BedDouble size={20} />Kamar</button>
+        <button aria-current={TAB_INDEX[view] === 2 ? 'page' : undefined} onClick={() => setView('history')}><History size={20} />Riwayat</button>
+        <button onClick={() => setMenuOpen(true)}><User size={20} />Menu</button>
       </nav>
     </div>
   );
