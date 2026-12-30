@@ -82,6 +82,8 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+      VITE_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      VITE_RELEASE: ${{ github.sha }}
     steps:
       - name: Periksa konfigurasi
         run: |
@@ -108,6 +110,8 @@ jobs:
     timeout-minutes: 30
     env:
       VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+      VITE_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      VITE_RELEASE: ${{ github.sha }}
     steps:
       - name: Periksa konfigurasi
         run: test -n "$VITE_API_BASE_URL" || { echo "::error::Variable API_BASE_URL belum diisi"; exit 1; }

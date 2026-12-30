@@ -2,6 +2,7 @@ import {
   X, ArrowLeft, Calendar, CheckCircle2, Home, BedDouble, History, User, QrCode, Landmark, Banknote, Copy, Check, ShieldCheck, LogOut, Trash2,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { captureException } from '@sentry/react';
 import { ROOMS } from './data/rooms';
 import { API_BASE_URL, fetchRooms } from './api';
 import HomePage from './home/HomePage';
@@ -161,6 +162,7 @@ const deleteBooking = (code) => {
       .catch((error) => {
         if (error.name === 'AbortError') return;
         console.error(error);
+        captureException(error);
         setRoomsError(true);
       });
     return () => controller.abort();
