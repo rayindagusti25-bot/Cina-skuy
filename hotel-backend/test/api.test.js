@@ -68,9 +68,9 @@ test("ketersediaan: stok Suite habis lalu dibatalkan membebaskan slot", async ()
 test("pembayaran: metode valid, lunas, tidak bisa bayar/batal lagi", async () => {
   const b = (await book(2, demo)).j;
   assert.equal((await call(`/bookings/${b.id}/pay`, "POST", { method: "Bitcoin" }, demo)).s, 400);
-  const paid = await call(`/bookings/${b.id}/pay`, "POST", { method: "QRIS" }, demo);
+  const paid = await call(`/bookings/${b.id}/pay`, "POST", { method: "QRIS (GoPay)" }, demo);
   assert.equal(paid.j.st, "Lunas");
-  assert.equal((await call(`/bookings/${b.id}/pay`, "POST", { method: "QRIS" }, demo)).s, 400);
+  assert.equal((await call(`/bookings/${b.id}/pay`, "POST", { method: "QRIS (GoPay)" }, demo)).s, 400);
   assert.equal((await call(`/bookings/${b.id}/cancel`, "POST", null, demo)).s, 400);
 });
 
@@ -78,7 +78,7 @@ test("pengguna lain tidak bisa mengakses pemesanan orang lain", async () => {
   const b = (await book(1, demo)).j;
   const other = (await call("/register", "POST", { name: "Citra", email: "citra@mail.com", password: "rahasia1" })).j.token;
   assert.equal((await call(`/bookings/${b.id}`, "GET", null, other)).s, 404);
-  assert.equal((await call(`/bookings/${b.id}/pay`, "POST", { method: "QRIS" }, other)).s, 404);
+  assert.equal((await call(`/bookings/${b.id}/pay`, "POST", { method: "QRIS (GoPay)" }, other)).s, 404);
   assert.equal((await call("/bookings", "GET", null, other)).j.length, 0);
 });
 
@@ -94,7 +94,7 @@ test("QR pembayaran memuat SVG dan nominal sesuai total", async () => {
   assert.equal(q.s, 200);
   assert.ok(q.j.svg.includes("<svg"));
   assert.equal(q.j.amount, b.total);
-  await call(`/bookings/${b.id}/pay`, "POST", { method: "QRIS" }, demo);
+  await call(`/bookings/${b.id}/pay`, "POST", { method: "QRIS (GoPay)" }, demo);
   assert.equal((await call(`/bookings/${b.id}/qr`, "GET", null, demo)).s, 400);
 });
 

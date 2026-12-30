@@ -1,8 +1,10 @@
 import {
   X, ArrowLeft, Calendar, CheckCircle2, Home, BedDouble, History, User, QrCode, Landmark, Banknote, Copy, Check, ShieldCheck, LogOut, Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { captureException } from '@sentry/react';
 import { ROOMS } from './data/rooms';
+import { API_BASE_URL, fetchRooms } from './api';
 import HomePage from './home/HomePage';
 
 const TAB_INDEX = { home: 0, detail: 1, history: 2, success: 2 };
@@ -67,7 +69,11 @@ const PAYMENT_METHODS = [
   { id: 'cash', label: 'Tunai di Hotel', desc: 'Bayar saat check-in', icon: Banknote },
 ];
 
+const newBookingCode = () => `HTL-${Math.floor(1000 + Math.random() * 9000)}`;
+
 export default function App() {
+  const [rooms, setRooms] = useState(ROOMS);
+  const [roomsError, setRoomsError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [view, setView] = useState('home'); // home | detail | success | history
   const [selectedRoom, setSelectedRoom] = useState(null);
@@ -124,7 +130,7 @@ const deleteBooking = (code) => {
   const subtotal = selectedRoom.price * nights;
   const tax = Math.round(subtotal * 0.1);
   const booking = {
-    code: `HTL-${Math.floor(1000 + Math.random() * 9000)}`,
+    code: newBookingCode(),
     room: selectedRoom,
     checkIn,
     checkOut,
@@ -146,6 +152,21 @@ const deleteBooking = (code) => {
   setView('success');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
+
+  // Tanpa VITE_API_BASE_URL aplikasi memakai data contoh di data/rooms.js.
+  useEffect(() => {
+    if (!API_BASE_URL) return;
+    const controller = new AbortController();
+    fetchRooms(controller.signal)
+      .then((data) => data.length && setRooms(data))
+      .catch((error) => {
+        if (error.name === 'AbortError') return;
+        console.error(error);
+        captureException(error);
+        setRoomsError(true);
+      });
+    return () => controller.abort();
+  }, []);
 
   const nights = (() => {
     if (!checkIn || !checkOut) return 0;
@@ -236,7 +257,9 @@ const deleteBooking = (code) => {
       {/* HOME */}
       {view === 'home' && (
         <HomePage
-          rooms={ROOMS}
+          key={rooms === ROOMS ? 'contoh' : 'server'}
+          rooms={rooms}
+          roomsError={roomsError}
           testimonials={TESTIMONIALS}
           destinations={DESTINATIONS}
           formatRp={formatRp}

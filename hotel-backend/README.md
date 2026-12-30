@@ -38,7 +38,8 @@ Header: `Authorization: Bearer <token>`. Error: `{ "error": "pesan" }`.
 
 ## Deploy (Render)
 Build command `npm install`, start command `npm start`. Isi environment: DATABASE_URL, JWT_SECRET, CLOUDINARY_URL,
-SENTRY_DSN, CORS_ORIGINS. Workflow CD ada di `.github/workflows` (letakkan di root repo, secret RENDER_DEPLOY_HOOK).
+SENTRY_DSN, CORS_ORIGINS (alamat web klien dan `https://localhost` untuk aplikasi Android). Workflow CD ada di
+`.github/workflows/cd.yml` dan memakai secret RENDER_DEPLOY_HOOK serta variable API_BASE_URL.
 
 ## Catatan
 Pembayaran masih simulasi. Kolom tanggal masih bertipe TEXT (YYYY-MM-DD). Belum ada rate limiting dan refresh token.

@@ -75,6 +75,7 @@
 .ns-section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: clamp(20px, 3vw, 36px); }
 
 /* Kamar */
+.ns-notice { margin-bottom: 24px; padding: 14px 18px; border-radius: 16px; background: #efe6d5; }
 .ns-rooms { display: grid; gap: 32px 20px; }
 .ns-room { display: flex; flex-direction: column; text-align: left; transition: transform 160ms var(--ease-out); }
 .ns-room:active { transform: scale(0.985); }
@@ -149,6 +150,9 @@
   .ns-stage { min-height: 500px; }
   .ns-rooms { grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; }
   .ns-room:first-child { grid-column: 1; grid-row: 1 / 3; }
+  .ns-rooms:not([data-count='3']) { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
+  .ns-rooms:not([data-count='3']) .ns-room { grid-column: auto; grid-row: auto; }
+  .ns-rooms:not([data-count='3']) .ns-room .ns-room-photo { min-height: 320px; }
   .ns-places { grid-template-columns: 1.5fr 1fr 1fr; }
   .ns-places li, .ns-places li:first-child { grid-column: auto; height: 380px; }
   .ns-faq { grid-template-columns: 1fr 1.6fr; }

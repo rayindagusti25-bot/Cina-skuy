@@ -1,0 +1,144 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deploy berjalan berurutan supaya versi lama tidak menimpa versi baru.
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+jobs:
+  uji:
+    name: Uji backend dan klien
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            hotel-backend/package-lock.json
+      - name: Test backend
+        working-directory: hotel-backend
+        run: |
+          npm ci
+          npm test
+      - name: Lint dan build klien
+        working-directory: client
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+  backend:
+    name: Deploy backend ke Render
+    needs: uji
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      API_URL: ${{ vars.API_BASE_URL }}
+    steps:
+      - name: Periksa konfigurasi
+        run: |
+          test -n "$DEPLOY_HOOK" || { echo "::error::Secret RENDER_DEPLOY_HOOK belum diisi"; exit 1; }
+          test -n "$API_URL" || { echo "::error::Variable API_BASE_URL belum diisi"; exit 1; }
+      - name: Picu deploy
+        run: curl --fail --silent --show-error --output /dev/null -X POST "$DEPLOY_HOOK&ref=$GITHUB_SHA"
+      - name: Tunggu versi baru aktif
+        # Deploy hook hanya memulai deploy. Langkah ini memastikan commit yang aktif memang commit ini.
+        run: |
+          for i in $(seq 1 60); do
+            body=$(curl --silent --max-time 60 "${API_URL%/}/api/health" || true)
+            if echo "$body" | grep -q "\"commit\":\"$GITHUB_SHA\""; then
+              echo "Backend aktif: $body"
+              echo "Backend: ${API_URL%/}/api/health (commit $GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Percobaan $i: versi baru belum aktif"
+            sleep 15
+          done
+          echo "::error::Backend belum menjalankan commit $GITHUB_SHA"
+          exit 1
+
+  web:
+    name: Deploy web ke Vercel
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+      VITE_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      VITE_RELEASE: ${{ github.sha }}
+    steps:
+      - name: Periksa konfigurasi
+        run: |
+          for nama in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            test -n "${!nama}" || { echo "::error::Secret $nama belum diisi"; exit 1; }
+          done
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build dan deploy
+        working-directory: client
+        run: |
+          npm install --global vercel@69
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "Web: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  apk:
+    name: Build APK Android
+    needs: uji
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+      VITE_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      VITE_RELEASE: ${{ github.sha }}
+    steps:
+      - name: Periksa konfigurasi
+        run: test -n "$VITE_API_BASE_URL" || { echo "::error::Variable API_BASE_URL belum diisi"; exit 1; }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Build klien
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
+      - name: Salin klien ke proyek Android
+        run: |
+          npm ci
+          npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nusastay-debug-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
