@@ -1,0 +1,172 @@
+.ns-home {
+  --ink: #1b1a17;
+  --muted: #625e55;
+  --line: #e2e0da;
+  --surface: #f4f4f2;
+  --gold: #c5a46d;
+  --gold-deep: #7c5e28;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* pegas lembut: sedikit lewat lalu kembali */
+  --spring: linear(0, 0.32 12%, 0.72 25%, 0.95 37%, 1.03 48%, 1.035 56%, 1.01 72%, 1);
+  color: var(--ink);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 48px);
+  font-variant-numeric: tabular-nums;
+}
+.ns-home ::selection { background: var(--gold); color: var(--ink); }
+.ns-home :is(a, button, input, summary, .ns-rail):focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 3px; }
+.ns-home button { cursor: pointer; }
+.ns-home button:disabled { cursor: default; }
+.ns-home h1, .ns-home h2 { text-wrap: balance; letter-spacing: -0.03em; font-weight: 600; }
+.ns-home h2 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.12; }
+.ns-home section[id] { scroll-margin-top: 24px; }
+
+/* Header */
+.ns-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+.ns-logo { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; }
+.ns-header nav { display: none; gap: 4px; }
+.ns-header nav :is(a, button) { padding: 10px 16px; border-radius: 99px; font-size: 0.9375rem; font-weight: 500; transition: background-color 150ms ease; }
+.ns-icon-btn, .ns-arrows button {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--surface); transition: transform 140ms var(--ease-out), background-color 150ms ease, opacity 150ms ease;
+}
+
+/* Hero */
+.ns-hero { padding-top: clamp(16px, 3vw, 40px); }
+.ns-hero h1 { font-size: clamp(2.5rem, 7.2vw, 5.5rem); line-height: 1; letter-spacing: -0.04em; margin-bottom: clamp(24px, 3.5vw, 44px); }
+.ns-hero-grid { display: grid; gap: 16px; }
+.ns-stage { position: relative; min-height: 260px; border-radius: 28px; overflow: hidden; background: #cfc9bd; }
+.ns-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 420ms var(--ease-out), transform 700ms var(--ease-out); }
+.ns-stage img[data-active='true'] { opacity: 1; transform: none; }
+.ns-stage-caption { position: absolute; left: 16px; bottom: 16px; padding: 10px 16px; border-radius: 16px; background: #fff; font-weight: 600; font-size: 0.9375rem; }
+.ns-stage-caption span { display: block; font-weight: 400; font-size: 0.8125rem; color: var(--muted); }
+
+.ns-booker { display: flex; flex-direction: column; gap: 18px; padding: clamp(20px, 2.4vw, 28px); border-radius: 28px; background: var(--surface); }
+.ns-segment legend, .ns-field > span { font-size: 0.875rem; font-weight: 600; margin-bottom: 8px; display: block; }
+.ns-segment-track { position: relative; display: grid; grid-template-columns: repeat(var(--count), 1fr); padding: 4px; border-radius: 16px; background: #e5e4df; }
+.ns-segment-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--count)); border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgb(27 26 23 / 0.14); transition: transform 420ms var(--spring); }
+.ns-segment label { position: relative; cursor: pointer; }
+.ns-segment input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ns-segment label span { display: grid; place-items: center; min-height: 44px; border-radius: 12px; font-size: 0.9375rem; font-weight: 500; color: var(--muted); transition: color 150ms ease; }
+.ns-segment input:checked + span { color: var(--ink); font-weight: 600; }
+.ns-segment input:focus-visible + span { outline: 2px solid var(--gold-deep); outline-offset: 1px; }
+
+.ns-field input { width: 100%; height: 52px; padding: 0 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line); font-size: 1rem; font-weight: 500; accent-color: var(--gold-deep); }
+.ns-stepper { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 4px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.ns-stepper button { display: grid; place-items: center; width: 44px; height: 42px; border-radius: 12px; background: var(--surface); transition: transform 140ms var(--ease-out), opacity 150ms ease; }
+.ns-stepper output { font-weight: 600; }
+.ns-home button:disabled { opacity: 0.38; }
+
+.ns-total { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 4px 16px; margin-top: auto; padding-top: 4px; }
+.ns-total p { font-size: 0.875rem; color: var(--muted); }
+.ns-total p span { display: block; }
+.ns-total strong { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; animation: ns-settle 260ms var(--ease-out); }
+@keyframes ns-settle { from { opacity: 0.3; filter: blur(3px); transform: translateY(5px); } }
+
+.ns-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border-radius: 18px; font-weight: 600; transition: transform 140ms var(--ease-out), background-color 180ms ease; }
+.ns-btn svg { transition: transform 200ms var(--ease-out); }
+.ns-btn-primary { background: var(--gold); color: var(--ink); }
+.ns-btn-light { background: #fff; color: var(--ink); }
+.ns-home :is(.ns-btn, .ns-icon-btn, .ns-arrows button, .ns-stepper button):active:not(:disabled) { transform: scale(0.96); }
+
+/* Bagian */
+.ns-section { padding-top: clamp(72px, 10vw, 128px); }
+.ns-section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: clamp(20px, 3vw, 36px); }
+
+/* Kamar */
+.ns-rooms { display: grid; gap: 32px 20px; }
+.ns-room { display: flex; flex-direction: column; text-align: left; transition: transform 160ms var(--ease-out); }
+.ns-room:active { transform: scale(0.985); }
+.ns-room-photo { display: block; flex: 1; min-height: 240px; position: relative; border-radius: 24px; overflow: hidden; background: #cfc9bd; }
+.ns-room-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-out); }
+.ns-room-info { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 4px 0; }
+.ns-room-name { font-size: 1.125rem; font-weight: 600; }
+.ns-room-price { grid-row: 1; grid-column: 2; font-size: 1.125rem; font-weight: 600; }
+.ns-room-price small { font-size: 0.875rem; font-weight: 400; color: var(--muted); }
+.ns-room-spec { color: var(--muted); font-size: 0.9375rem; }
+
+/* Destinasi */
+.ns-places { display: grid; gap: 12px; }
+.ns-places li { position: relative; height: 220px; border-radius: 24px; overflow: hidden; color: #fff; background: #3b372f; }
+.ns-places img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ns-places li::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(20 18 14 / 0.78)); }
+.ns-places p { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 18px; display: flex; gap: 8px; font-size: 1.375rem; font-weight: 600; line-height: 1.2; }
+.ns-places svg { margin-top: 4px; flex: none; }
+.ns-places small { display: block; margin-top: 2px; font-size: 0.9375rem; font-weight: 400; }
+
+/* Testimoni */
+.ns-arrows { display: flex; gap: 8px; }
+.ns-rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-top: 1px solid var(--line); }
+.ns-rail::-webkit-scrollbar { display: none; }
+.ns-rail figure { flex: 0 0 min(86%, 520px); scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: 28px 40px 4px 0; }
+.ns-rail blockquote { font-size: clamp(1.125rem, 1.8vw, 1.375rem); line-height: 1.5; text-wrap: pretty; }
+.ns-rail figcaption { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 0.9375rem; }
+.ns-rail figcaption img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.ns-rail small { display: block; font-size: 0.875rem; font-weight: 400; color: var(--muted); }
+
+/* FAQ */
+.ns-faq { display: grid; gap: 24px; }
+.ns-faq details { border-bottom: 1px solid var(--line); interpolate-size: allow-keywords; }
+.ns-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; font-size: 1.0625rem; font-weight: 600; cursor: pointer; list-style: none; }
+.ns-faq summary::-webkit-details-marker { display: none; }
+.ns-faq summary svg { flex: none; transition: transform 240ms var(--ease-out); }
+.ns-faq details[open] summary svg { transform: rotate(180deg); }
+.ns-faq details::details-content { height: 0; overflow: clip; transition: height 240ms var(--ease-out), content-visibility 240ms allow-discrete; }
+.ns-faq details[open]::details-content { height: auto; }
+.ns-faq details p { max-width: 60ch; padding-bottom: 22px; line-height: 1.6; color: var(--muted); }
+
+/* Footer */
+.ns-footer { display: grid; justify-items: start; gap: 28px; margin: clamp(72px, 10vw, 128px) 0 24px; padding: clamp(28px, 5vw, 64px); border-radius: 28px; background: var(--ink); color: #fff; }
+.ns-footer-line { max-width: 18ch; font-size: clamp(1.75rem, 4.4vw, 3.25rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.ns-footer div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; width: 100%; padding-top: 28px; font-size: 0.875rem; color: #cbc5b8; }
+
+/* Tab bar mobile / APK */
+.ns-tabbar {
+  --i: 0;
+  position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; border-radius: 26px;
+  background: rgb(255 255 255 / 0.82); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid rgb(27 26 23 / 0.08); box-shadow: 0 10px 30px rgb(27 26 23 / 0.16);
+}
+.ns-tabbar-thumb { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4); border-radius: 20px; background: #efe6d5; transition: transform 420ms linear(0, 0.32 12%, 0.72 25%, 0.95 37%, 1.03 48%, 1.035 56%, 1.01 72%, 1); }
+.ns-tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; font-size: 0.75rem; font-weight: 500; color: #625e55; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms ease; }
+.ns-tabbar button[aria-current='page'] { color: #1b1a17; font-weight: 600; }
+.ns-tabbar button:active { transform: scale(0.95); }
+.ns-tabbar button:focus-visible { outline: 2px solid #7c5e28; border-radius: 20px; }
+
+@media (max-width: 767px) { .ns-footer { margin-bottom: 32px; } }
+@media (min-width: 640px) {
+  .ns-rooms { grid-template-columns: 1fr 1fr; }
+  .ns-room:first-child { grid-column: 1 / -1; }
+  .ns-room:first-child .ns-room-photo { min-height: 380px; }
+  .ns-places { grid-template-columns: 1fr 1fr; }
+  .ns-places li:first-child { grid-column: 1 / -1; height: 300px; }
+}
+@media (min-width: 768px) { .ns-header nav { display: flex; } .ns-tabbar { display: none; } }
+@media (min-width: 960px) {
+  .ns-hero-grid { grid-template-columns: minmax(0, 1.75fr) minmax(360px, 1fr); }
+  .ns-stage { min-height: 500px; }
+  .ns-rooms { grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr 1fr; }
+  .ns-room:first-child { grid-column: 1; grid-row: 1 / 3; }
+  .ns-places { grid-template-columns: 1.5fr 1fr 1fr; }
+  .ns-places li, .ns-places li:first-child { grid-column: auto; height: 380px; }
+  .ns-faq { grid-template-columns: 1fr 1.6fr; }
+  .ns-footer { grid-template-columns: 1fr auto; align-items: end; }
+  .ns-footer div { grid-column: 1 / -1; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ns-header nav :is(a, button):hover { background: var(--surface); }
+  .ns-icon-btn:hover, .ns-arrows button:hover:not(:disabled) { background: #e5e4df; }
+  .ns-btn-primary:hover { background: #d2b27c; }
+  .ns-btn-light:hover { background: #ece7dc; }
+  .ns-btn:hover svg { transform: translateX(4px); }
+  .ns-room:hover img { transform: scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ns-segment-thumb, .ns-tabbar-thumb, .ns-btn svg, .ns-faq summary svg, .ns-room-photo img { transition: none; }
+  .ns-stage img { transform: none; transition: opacity 200ms ease; }
+  .ns-faq details::details-content { transition: none; }
+  .ns-total strong { animation: none; }
+  .ns-room:hover img { transform: none; }
+}
