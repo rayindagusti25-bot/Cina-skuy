@@ -34,7 +34,7 @@ const FAQ = [
 
 function Booker({ rooms, checkIn, checkOut, nights, onDates, onBook, formatRp }) {
   const today = toInput(new Date());
-  const [index, setIndex] = useState(1);
+  const [index, setIndex] = useState(Math.min(1, rooms.length - 1));
   const [start, setStart] = useState(checkIn || addDays(today, 1));
   const [stay, setStay] = useState(checkIn && checkOut && nights > 0 ? nights : 2);
   const room = rooms[index];
@@ -158,7 +158,7 @@ function Stories({ items }) {
 }
 
 export default function HomePage({
-  rooms, testimonials, destinations, formatRp,
+  rooms, roomsError, testimonials, destinations, formatRp,
   checkIn, checkOut, nights, onDates, openRoom, openMenu, openHistory,
 }) {
   return (
@@ -182,7 +182,8 @@ export default function HomePage({
 
         <section id="kamar" className="ns-section">
           <div className="ns-section-head"><h2>Kamar pilihan</h2></div>
-          <div className="ns-rooms">
+          {roomsError && <p className="ns-notice" role="status">Server belum bisa dihubungi, jadi yang tampil adalah data contoh. Muat ulang halaman untuk mencoba lagi.</p>}
+          <div className="ns-rooms" data-count={rooms.length}>
             {[...rooms].reverse().map((room) => (
               <button type="button" key={room.id} className="ns-room" onClick={() => openRoom(room)}>
                 <span className="ns-room-photo"><img src={room.image.replace('w=800', 'w=1200')} alt={`Kamar ${room.name}`} loading="lazy" /></span>

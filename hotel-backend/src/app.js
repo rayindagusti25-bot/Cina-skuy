@@ -8,6 +8,8 @@ const cors = require("cors");
 const { defaultStorage } = require("./storage");
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"];
+const ROOM_COLS = "id, name, price, capacity, stock, bed_type, bed_size, category, description, image_url";
 const PENDING = "Menunggu Pembayaran";
 const PAID = "Lunas";
 const CANCELED = "Dibatalkan";
@@ -110,7 +112,7 @@ function createApp(db, secret = process.env.JWT_SECRET || "ganti-rahasia-ini", {
   });
   const adminOnly = (req, res, next) => (req.user.role === "admin" ? next() : fail(res, 403, "Hanya admin yang boleh mengakses"));
 
-  app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+  app.get("/api/health", (req, res) => res.json({ status: "ok", commit: process.env.RENDER_GIT_COMMIT || null }));
 
   // ---- Auth ----
   app.post("/api/register", wrap(async (req, res) => {
